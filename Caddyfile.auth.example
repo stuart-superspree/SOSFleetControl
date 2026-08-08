@@ -1,0 +1,46 @@
+# ════════════════════════════════════════════
+# OPTIONAL — password protection for Fleet Control
+#
+# Fleet Control exposes the whole fleet: customer
+# names, site addresses and stock positions. Do not
+# leave it open on a public URL for anything beyond
+# a short demo.
+#
+# TO ENABLE:
+#  1. Rename this file to exactly:  Caddyfile
+#  2. In Railway → Variables, add:
+#       FC_USER  = the username you want
+#       FC_HASH  = a bcrypt hash of the password
+#  3. In Railway → Settings → Deploy, change the
+#     start command to:
+#       caddy run --config /app/Caddyfile --adapter caddyfile
+#
+# TO GENERATE THE HASH:
+#  Easiest is Railway's own shell, or any machine with
+#  Caddy installed:
+#       caddy hash-password --plaintext 'your-password'
+#  It prints a string starting $2a$14$… — that is FC_HASH.
+#  Wrap it in single quotes when pasting so the shell
+#  does not eat the $ signs.
+# ════════════════════════════════════════════
+
+:{$PORT} {
+	root * /app
+	file_server
+
+	basic_auth {
+		{$FC_USER} {$FC_HASH}
+	}
+
+	header {
+		X-Frame-Options "SAMEORIGIN"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
